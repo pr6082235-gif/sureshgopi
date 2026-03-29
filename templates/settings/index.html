@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Manage your account settings and preferences</p>
+    </div>
+</div>
+
+<div class="two-col-row">
+    <div class="data-card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-user-circle"></i> Profile Information</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('settings.update_profile') }}">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" value="{{ user.username }}" disabled>
+                    <small class="form-hint">Username cannot be changed</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="full_name" class="form-input" value="{{ user.full_name }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-input" value="{{ user.email }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" name="phone" class="form-input" value="{{ user.phone }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="side-cards">
+        <div class="data-card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-lock"></i> Change Password</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('settings.change_password') }}">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" name="current_password" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="new_password" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" name="confirm_password" class="form-input" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-info-circle"></i> Account Information</h3>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span class="info-label">Role</span>
+                    <span class="badge badge-{{ 'danger' if user.role == 'admin' else 'info' }}">{{ user.role }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span class="badge badge-{{ 'success' if user.is_active else 'secondary' }}">{{ 'Active' if user.is_active else 'Inactive' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Member Since</span>
+                    <span class="info-value">{{ user.created_at.strftime('%d %b %Y') }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Last Login</span>
+                    <span class="info-value">{{ user.last_login.strftime('%d %b %Y %I:%M %p') if user.last_login else 'Never' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

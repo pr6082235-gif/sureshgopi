@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Management{% endblock %}
+{% block breadcrumb %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Staff Management</h1>
+        <p class="page-subtitle">Manage your team members and their access</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="openAddStaffModal()">
+            <i class="fas fa-user-plus"></i> Add Staff
+        </button>
+    </div>
+</div>
+
+<div class="data-card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-users-cog"></i> Team Members</h3>
+        <div class="card-actions">
+            <span class="badge badge-primary">{{ users|length }} Total</span>
+        </div>
+    </div>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div class="customer-cell">
+                            <div class="customer-avatar">{{ user.full_name[0] | upper }}</div>
+                            <div>
+                                <div class="customer-name">{{ user.full_name }}</div>
+                                <div class="customer-phone">@{{ user.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone }}</td>
+                    <td><span class="badge badge-{{ 'danger' if user.role == 'admin' else 'info' }}">{{ user.role }}</span></td>
+                    <td>
+                        <span class="status-badge status-{{ 'delivered' if user.is_active else 'cancelled' }}">
+                            {{ 'Active' if user.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td class="date-cell">{{ user.last_login.strftime('%d %b %Y') if user.last_login else 'Never' }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <form method="POST" action="{{ url_for('staff.toggle_status', user_id=user.id) }}" style="display:inline;">
+                                <button type="submit" class="btn-icon btn-warning" title="{{ 'Deactivate' if user.is_active else 'Activate' }}">
+                                    <i class="fas fa-{{ 'ban' if user.is_active else 'check' }}"></i>
+                                </button>
+                            </form>
+                            {% if user.id != session.user_id %}
+                            <form method="POST" action="{{ url_for('staff.delete_staff', user_id=user.id) }}" style="display:inline;" onsubmit="return confirm('Delete this staff member?');">
+                                <button type="submit" class="btn-icon btn-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="addStaffModal" style="display:none;">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> Add Staff Member</h3>
+            <button class="modal-close" onclick="closeAddStaffModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <form method="POST" action="{{ url_for('staff.add_staff') }}">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="full_name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select name="role" class="form-input" required>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddStaffModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Add Staff</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openAddStaffModal() {
+    document.getElementById('addStaffModal').style.display = 'flex';
+}
+function closeAddStaffModal() {
+    document.getElementById('addStaffModal').style.display = 'none';
+}
+</script>
+{% endblock %}
